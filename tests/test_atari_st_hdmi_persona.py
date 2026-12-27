@@ -39,6 +39,9 @@ class AtariStHdmiPersonaTest(unittest.TestCase):
                 "cores/fes-atari-st/rtl/st_machine.sv",
                 "cores/fes-atari-st/rtl/st_native_low_video.sv",
                 "cores/fes-atari-st/rtl/st_system.sv",
+                "cores/fes-common/rtl/ay/zonx_ay.v",
+                "cores/fes-common/rtl/m68000/m68000.sv",
+                "cores/fes-common/rtl/m68000/m68000_pkg.sv",
         ):
             self.assertIn(path, closure)
 

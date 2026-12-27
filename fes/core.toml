@@ -2,7 +2,7 @@
 # fes reads this family's recipes and simulations from here.
 version = 1
 family = "atari-st"
-fes_ref = "93b9de72f9fd3bc984c789187bd3f05847f0e890"
+fes_ref = "83e1f6ba41b075cfad1f4892a73fa432c5d8733d"
 cores = ["fes.atari-st"]
 # DE25 HDMI+PR shell personas this family supplies (paths from sources/misteross).
 hdmi_pr_personas = ["boards/de25nano/atari-st/hdmi_pr_persona/persona_atari_st.py"]
