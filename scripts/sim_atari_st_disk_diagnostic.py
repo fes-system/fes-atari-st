@@ -31,7 +31,8 @@ CPU = "cores/fes-common/rtl/m68000/"
 ROM_SHA256 = "8fbbf8b44fc3e34281eaf8cda5265510e9af9ccda0e3e409111648060d244cfc"
 RTL = [CORE + "sim/st_memory_sim_top.sv"] + [CORE + "rtl/" + name + ".sv" for name in (
     "st_system", "st_cpu", "st_machine", "st_memory", "st_video_adapter", "st_video",
-    "st_io", "st_mfp", "st_acia", "st_ikbd", "st_ym2149", "st_floppy", "st_floppy_writer")]
+    "st_io", "st_mfp", "st_acia", "st_ikbd", "st_ym2149", "st_ym_mixer", "st_ym_mix_rom",
+    "st_ym_filter", "st_native_low_video", "st_floppy", "st_floppy_writer")]
 RTL += ["cores/fes-ramtest/rtl/sdram_addon_port.v", "cores/fes-common/rtl/fes_video_part_direct.v",
         "cores/fes-common/rtl/fes_video_part_scanlines.v", "cores/fes-common/rtl/ay/zonx_ay.v"]
 RTL += [CPU + name for name in (
