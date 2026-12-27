@@ -89,3 +89,7 @@ user-supplied TOS 1.04 UK on Kit D25
   falling-edge sample, and is unproven on the board.
 - Medium and High resolution visual checks on DE25 CPU-HDMI (verified in
   `stream_capture_tb`; Low-res PAL TOS boot verified on Kit D25 CBL).
+
+## Hardware evidence
+
+- **Atari ST.** Proven on Kit D25: exact-main (`3f0965af`) Quartus Pro 26.3 `520st` package (`f3f45ca2...`, `.fcore` SHA-256 `f276c797...`) passed the lifecycle smoke and conformance on Kit D25 in two claims, and the DE10 Hatari corpus: Xenon, Gomoku with the mouse, The Lurking Horror disk save (the saved disk equals Hatari's on the same keystrokes except one directory time byte) and the Terramex disk swap, each restore verified, with no black frame during play (#2453) (`docs/validation/2026-11-30-de25-atari-st-reacceptance/`). A rebuilt `34bb4837` package (`.fcore` SHA-256 `ea37ee15...`) also passed the lifecycle smoke on Kit D25 CBL on 7 December 2026 (`docs/validation/2026-12-07-de25-catalog-cbl/`); this cell stays on the accepted package until the rebuilt one is accepted. Missing for tier 1: a long board SDRAM run, which waits on F6; the audio-clock review (F5).
