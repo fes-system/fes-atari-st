@@ -309,7 +309,11 @@ module st_ikbd #(
                 packet_length=1; key_packet=1;
                 packet[0]={!key_pressed,key_index};
             end else if (mouse_active && mouse_mode == 0 && !mouse_accept &&
-                         (motion_due || current_buttons != emitted_buttons)) begin
+                         ((motion_due && count == 0) || current_buttons != emitted_buttons)) begin
+                // Movement adds up until earlier bytes have left: the line
+                // carries 260 packets a second, and a modern mouse that fills
+                // the queue would show each move some 70 ms late. A button
+                // change keeps its place among the queued bytes.
                 packet_length=3; mouse_packet=1;
                 packet[0]=8'hf8 | {6'd0,current_buttons[0],current_buttons[1]};
                 packet[1]=report_x[7:0]; packet[2]=report_y[7:0];

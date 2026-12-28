@@ -294,6 +294,49 @@ static void mouse_thresholds(Test &t) {
     expect_motion(t, {0xf8,255,128}, "X threshold 1 reports the held Y count");
 }
 
+// A modern mouse sends 1000 reports a second; the keyboard line carries 260
+// packets. The guest must see where the mouse is, not where it was.
+static void fast_mouse(Test &t) {
+    constexpr int report_ticks=2000;          // 1 ms on this 2 MHz fixture
+    constexpr int byte_ticks=64*10*4;         // 7812.5 baud, 10 bits
+    t.reset(); t.dut.raw_mode=0; t.dut.direct_ikbd=0;
+    t.ac_bus(true,0,0x96);
+    std::vector<int> packet; int x=0, y=0, buttons=0, packets=0;
+    int now=0, last_byte=0, pressed_at=0, released_at=0;
+    auto step=[&] {
+        t.tick(); ++now;
+        if (!t.dut.ac_irq) return;
+        packet.push_back(t.ac_bus(false,1)); now+=2; last_byte=now;
+        t.require((packet[0]&0xfc)==0xf8,"fast mouse packet header");
+        if (packet.size()<3) return;
+        x+=int8_t(packet[1]); y+=int8_t(packet[2]); ++packets;
+        if (packet[0]==0xfa && buttons==0) pressed_at=now;
+        if (packet[0]==0xf8 && buttons==0xfa) released_at=now;
+        buttons=packet[0]; if (buttons==0xf8) buttons=0;
+        packet.clear();
+    };
+    auto until=[&](int when) { while (now<when) step(); };
+    int press_sent=0, release_sent=0;
+    for (int report=0;report<300;++report) {
+        // A click shorter than one packet, in the middle of the move.
+        const bool held=report==200;
+        if (held) press_sent=now;
+        if (report==201) release_sent=now;
+        t.dut.mouse_dx=3; t.dut.mouse_dy=-2; t.dut.mouse_buttons=held;
+        for (int n=0;!t.dut.mouse_ready;++n) { t.require(n<1000,"fast mouse ready"); step(); }
+        t.dut.mouse_valid=1; step(); t.dut.mouse_valid=0;
+        until((report+1)*report_ticks);
+    }
+    const int stopped=now;
+    until(stopped+100*byte_ticks);
+    t.require(x==900 && y==-600,"fast mouse loses no motion");
+    t.require(packet.empty() && packets>60,"fast mouse keeps the line busy");
+    t.require(last_byte-stopped<8*byte_ticks,"fast mouse stops within 10 ms, late by ticks="+
+        std::to_string(last_byte-stopped));
+    t.require(press_sent && pressed_at>press_sent && pressed_at-press_sent<8*byte_ticks,"click during a move is prompt");
+    t.require(release_sent && released_at>pressed_at && released_at-release_sent<11*byte_ticks,"short click keeps its release");
+}
+
 static void keyboard_priority(Test &t) {
     t.reset();
     // These HID/ST pairs cover the standard keyboard, extended/keypad
@@ -637,6 +680,6 @@ static void ym(Test &t) {
 
 int main(int argc,char **argv) {
     Verilated::commandArgs(argc,argv); Test test;
-    acia(test); ikbd(test); mouse_thresholds(test); keyboard_priority(test); fifo_packets(test); two_joysticks(test); calendar(test); ym(test);
-    std::cout << "ST input/audio: ACIA timing/errors/IRQ, IKBD key priority/aliases, mouse threshold boundaries, FIFO packets/all tails/wrap/pop-push/reset and shared YM2149 sound passed\n";
+    acia(test); ikbd(test); mouse_thresholds(test); fast_mouse(test); keyboard_priority(test); fifo_packets(test); two_joysticks(test); calendar(test); ym(test);
+    std::cout << "ST input/audio: ACIA timing/errors/IRQ, IKBD key priority/aliases, mouse threshold boundaries, fast mouse delay, FIFO packets/all tails/wrap/pop-push/reset and shared YM2149 sound passed\n";
 }

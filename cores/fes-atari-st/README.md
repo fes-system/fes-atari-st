@@ -220,7 +220,9 @@ keys and separately delivered modifiers form one snapshot. Controller port 0
 maps to ST joystick 1 and controller port 1 to ST joystick 0. Mouse and
 joystick commands select ownership of the shared ST port 0. Relative mouse input uses the optional `fes.mouse.relative` mailbox extension;
 local USB/SDL/evdev and host browser input deliver packets through the same
-IKBD/ACIA path. Button state survives source merging; movement is never
+IKBD/ACIA path. Movement adds up in the IKBD until its earlier bytes have
+left, so a mouse with more reports than the line's 260 packets a second is at
+most two packets behind; button changes are queued at once. Button state survives source merging; movement is never
 replayed after disconnection or an uncertain acknowledgement. Physical UART/MIDI pins,
 HD6301 program loading, monitor sampling and accelerated cursor modes are
 absent; unsupported command modes consume their parameters safely.
