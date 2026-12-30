@@ -48,7 +48,7 @@ def source_roots() -> set[str]:
         "boards/de25nano/atari-st/derive.py",
         "boards/de25nano/atari-st/fes_st_med_high_capture.v",
         "boards/de25nano/atari-st/fes_st_rom_sdram.v",
-        "boards/de25nano/pc386/derive.py",
+        "boards/de25nano/machine/window_guard.py",
         "boards/de25nano/shared-rtl/fes_computer_mailbox.v",
         "boards/de25nano/shared-rtl/fes_firmware_upload.v",
         "boards/de25nano/shared-rtl/fes_de25_raw_capture_dyn.v",
@@ -123,8 +123,8 @@ def stage_sources(project: Path, output: Path) -> str:
     (dst / "m68000.sv").write_bytes(cpu_derived)
     low_derived, _ = st_derive.retarget_native_low_stream((st_rtl / "st_native_low_video.sv").read_bytes())
     (dst / "st_native_low_video.sv").write_bytes(low_derived)
-    pc386_derive = load(BOARD / "pc386/derive.py", "explore_pc386_derive")
-    guard_derived, _ = pc386_derive.retarget_window_guard(
+    window = load(BOARD / "machine/window_guard.py", "explore_window_guard")
+    guard_derived, _ = window.retarget_window_guard(
         (ROOT / "sources/misteross/cores/fes-common/rtl/fes_hps_ddr_guard.v").read_bytes()
     )
     (dst / "fes_hps_ddr_guard.v").write_bytes(guard_derived)

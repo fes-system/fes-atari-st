@@ -47,7 +47,7 @@ class AtariStHdmiPersonaTest(unittest.TestCase):
 
     def test_staged_window_guard_resets_with_the_slot(self):
         module = hdmi_pr_shell_personas.persona_module("atari_st")
-        self.assertIn("boards/de25nano/pc386/derive.py", module.source_roots())
+        self.assertIn("boards/de25nano/machine/window_guard.py", module.source_roots())
         with tempfile.TemporaryDirectory() as temp:
             work = Path(temp)
             qsf = module.stage_sources(work, work / "out")

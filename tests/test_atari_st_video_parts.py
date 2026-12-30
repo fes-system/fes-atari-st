@@ -13,7 +13,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 from scripts import atari_st_video_parts as layout, atari_st_slot
 from scripts import build_atari_st_video_part as producer
-from tests import test_video_parts_build as shared
+from tests import atari_st_video_fixtures as shared
 from tests.test_atari_st_slot_card import frozen_shell, good_timing
 from scripts.cyclonev_rbf import LoadedRbf, SX120F, cram_set
 

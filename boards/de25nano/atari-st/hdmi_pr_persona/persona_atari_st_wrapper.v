@@ -640,6 +640,8 @@ module hdmi_pr_realcore_slot_atari_st (
         .frame_height(cap_frame_height),
         .frame_beats(cap_frame_beats),
         .frame_meta(cap_frame_meta),
+        .frame_interlaced(1'b0),
+        .frame_field(1'b0),
         .active_meta(),
         .pal_beat(),
         .pal_data(128'd0),
