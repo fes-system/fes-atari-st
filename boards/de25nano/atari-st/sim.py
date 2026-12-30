@@ -44,7 +44,6 @@ def sources(output):
     """The compiled source set: DE10 machine files as they are, plus the DE25 derivations."""
     derive = load(HERE / "derive.py", "de25_atari_st_derive")
     shared_sdram = load(BOARD / "machine/sdram.py", "de25_atari_st_sdram")
-    shared_transport = load(BOARD / "machine/transport.py", "de25_atari_st_transport")
     (output / "generated").mkdir(exist_ok=True)
     (output / "generated/fes_de25_hps_window.vh").write_bytes(
         (BOARD / "shared-rtl/generated/fes_de25_hps_window.vh").read_bytes()
@@ -63,9 +62,7 @@ def sources(output):
     io.write_bytes(derive.retarget_io((ST / "st_io.sv").read_bytes())[0])
     cpu = output / "m68000_de25.sv"
     cpu.write_bytes(derive.retarget_cpu((CPU / "m68000.sv").read_bytes())[0])
-    transport = output / "fes_de25_computer_transport.v"
-    transport.write_bytes(shared_transport.transport((BOARD / "zx81-hps/fes_de25_computer.v").read_bytes())[0])
-    return [*(CPU / name for name in CPU_PARTS), HERE / "fes_de25_atari_st_standard.v", transport, sdram, native, memory, system, machine, io, cpu,
+    return [*(CPU / name for name in CPU_PARTS), HERE / "fes_de25_atari_st_standard.v", SHARED / "fes_de25_computer_transport.v", sdram, native, memory, system, machine, io, cpu,
             HERE / "fes_atari_st_core.v", HERE / "fes_st_med_high_capture.v",
             SHARED / "fes_gp_crossing.v", SHARED / "fes_firmware_upload.v",
             HERE / "fes_st_rom_sdram.v", SHARED / "fes_computer_mailbox.v",
@@ -80,7 +77,7 @@ def sources(output):
 
 
 def includes(output=None):
-    base = [COMMON / "generated", COMMON / "rtl", SHARED / "generated", BOARD / "zx81-hps",
+    base = [COMMON / "generated", COMMON / "rtl", SHARED / "generated", SHARED,
             BOARD / "scanout", BOARD / "scanout/generated", BOARD / "pc386", CPU]
     return [output, *base] if output is not None else base
 

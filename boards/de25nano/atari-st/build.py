@@ -56,7 +56,7 @@ SOURCES = ({BOARD + "atari-st/" + name for name in LOCAL_FILES} |
                                                     "st_memory.sv", "st_system.sv", "st_machine.sv",
                                                     "st_io.sv")} |
            {CPU + name for name in CPU_FILES + ("m68000.sv",)} |
-           {SDRAM, BOARD + "machine/sdram.py", BOARD + "machine/transport.py",
+           {SDRAM, BOARD + "machine/sdram.py",
             BOARD + "shared-rtl/fes_de25_hps_window_control.v",
             BOARD + "shared-rtl/generated/fes_de25_hps_window.vh",
             COMMON + "rtl/fes_hps_ddr_guard.v",
@@ -77,7 +77,6 @@ def component_files(sources):
     """The machine's own component files; the board adds the shared shell."""
     derive = board.module(sources, BOARD + "atari-st/derive.py", "atari_st_selected_derive")
     sdram = board.module(sources, BOARD + "machine/sdram.py", "atari_st_selected_sdram")
-    transport = board.module(sources, BOARD + "machine/transport.py", "atari_st_selected_transport")
     files, derived = {}, {}
     for name in LOCAL_RTL:
         files[name] = sources[BOARD + "atari-st/" + name]
@@ -100,8 +99,6 @@ def component_files(sources):
     files["m68000_de25.sv"], derived["m68000_de25.sv"] = derive.retarget_cpu(sources[CPU + "m68000.sv"])
     files["st_memory_de25.sv"], derived["st_memory_de25.sv"] = derive.retarget_memory(sources[CORE + "st_memory.sv"])
     files["sdram_addon_port_de25.v"], derived["sdram_addon_port_de25.v"] = sdram.retarget_sdram(sources[SDRAM])
-    files["fes_de25_computer_transport.v"], derived["fes_de25_computer_transport.v"] = transport.transport(
-        sources[BOARD + "zx81-hps/fes_de25_computer.v"])
     return files, derived
 
 

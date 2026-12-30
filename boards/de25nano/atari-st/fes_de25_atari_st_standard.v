@@ -265,6 +265,7 @@ module fes_de25_atari_st_standard #(
         .line_data(cap_line_data), .frame_done(cap_frame_done),
         .frame_width(cap_frame_width), .frame_height(cap_frame_height),
         .frame_beats(cap_frame_beats), .frame_meta(cap_frame_meta),
+        .frame_interlaced(1'b0), .frame_field(1'b0),
         .active_meta(), .pal_beat(), .pal_data(128'd0),
         .beacon_valid(beacon_valid), .beacon_word(beacon_word),
         .clocks(machine_clocks),
