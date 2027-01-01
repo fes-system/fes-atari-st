@@ -2,21 +2,21 @@
 // The GP mailbox holds each little-endian byte pair until this adapter has
 // stored it in the big-endian SDRAM buffer. Odd chunk boundaries can split
 // one mailbox word over two physical words. CPU Hold never resets this path.
-module st_media_writer (
+module st_media_writer #(parameter integer ADDR_BITS = 20) (
     input wire clk, cold_reset,
-    input wire [19:0] source_addr,
+    input wire [ADDR_BITS-1:0] source_addr,
     input wire [15:0] source_data,
     input wire [1:0] source_enable,
     output wire source_ready,
     output wire memory_req,
-    output wire [19:1] memory_addr,
+    output wire [ADDR_BITS-1:1] memory_addr,
     output wire [15:0] memory_wdata,
     output wire [1:0] memory_byte_enable,
     input wire memory_ready
 );
     typedef enum logic [2:0] { IDLE, FIRST, GAP, SECOND, COMPLETE } state_t;
     state_t state;
-    reg [19:1] address;
+    reg [ADDR_BITS-1:1] address;
     reg [15:0] data;
     reg [1:0] enable;
     reg odd;
@@ -33,7 +33,7 @@ module st_media_writer (
             state <= IDLE; address <= 0; data <= 0; enable <= 0; odd <= 0;
         end else case (state)
             IDLE: if (source_req) begin
-                address <= source_addr[19:1]; odd <= source_addr[0];
+                address <= source_addr[ADDR_BITS-1:1]; odd <= source_addr[0];
                 data <= source_data; enable <= source_enable; state <= FIRST;
             end
             FIRST: if (memory_ready) state <= odd && enable[1] ? GAP : COMPLETE;

@@ -3,8 +3,9 @@
 
 The GPL-2.0-only ROM is an external test input; its Caldera GEM files allow no
 later version. No binary enters the source closure or a sealed blank-ROM
-package. Both archive and extracted ROM are pinned. FES ships the same image
-beside the ST core through scripts/bundled_firmware.py.
+package. Both archive and extracted ROM are pinned. FES ships the UK image of the
+same release beside the ST core, for it starts at 50 Hz (fes
+scripts/bundled_firmware.py); these tests keep the US one and its 60 Hz.
 """
 import argparse
 import hashlib

@@ -6,6 +6,7 @@ module st_io #(
     parameter integer SYSTEM_CLOCK_HZ = 52_224_000,
     parameter integer CPU_CLOCK_HZ = 8_000_000,
     parameter integer ENABLE_FLOPPY_WRITE = 0,
+    parameter integer ENABLE_FLOPPY_TRACKS = 0,
     parameter integer MFP_WAIT_STATES = 4,
     parameter integer PSG_WAIT_STATES = 0
 ) (
@@ -45,7 +46,7 @@ module st_io #(
     input wire media_write_ready,
     output wire media_write_busy, media_changed,
     output wire media_req,
-    output wire [19:0] media_addr,
+    output wire [21:0] media_addr,
     input wire [7:0] media_data,
     input wire media_valid,
     output wire dma_req, dma_write,
@@ -372,7 +373,7 @@ module st_io #(
         .bus_rdata(psg_data), .bus_ack(psg_ack), .pcm_signed(audio_pcm),
         .sample_valid(audio_valid), .port_a(port_a)
     );
-    st_floppy #(.ENABLE_WRITE(ENABLE_FLOPPY_WRITE)) floppy (
+    st_floppy #(.ENABLE_WRITE(ENABLE_FLOPPY_WRITE), .ENABLE_TRACKS(ENABLE_FLOPPY_TRACKS)) floppy (
         .clk(clk), .reset(reset), .mmio_req(req && fdc_select), .mmio_addr({addr[3:1], 1'b0}),
         .mmio_write(write), .mmio_wdata(wdata), .mmio_byte_enable(byte_enable),
         .mmio_rdata(fdc_data), .mmio_ack(fdc_ack), .drive_select(port_a[2:1]), .side(port_a[0]),

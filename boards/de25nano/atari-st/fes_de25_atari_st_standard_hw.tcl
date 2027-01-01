@@ -26,6 +26,10 @@ foreach file {m68000_pkg.sv m68000_ucode.sv m68000_decode.sv m68000_alu.sv
     fes_atari_st_core.v fes_firmware_upload.v fes_st_rom_sdram.v
     fes_computer_mailbox.v fes_de25_min_session_display.v fes_menu_control.v
     zonx_ay.v
+    floppy_clock.sv
+    floppy_tracks.sv
+    floppy_separator.sv
+    floppy_reader.sv
     st_system_de25.sv st_cpu.sv st_machine_de25.sv st_io_de25.sv st_mfp.sv st_acia.sv st_ikbd.sv st_ym2149.sv
     st_ym_filter.sv st_ym_mixer.sv st_ym_mix_rom.sv st_floppy.sv st_floppy_writer.sv
     st_native_low_video_de25.sv st_memory_de25.sv

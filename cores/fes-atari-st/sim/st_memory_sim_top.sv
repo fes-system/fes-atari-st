@@ -8,7 +8,8 @@ module st_memory_sim_top #(
     parameter PHASE_SLOTS = 0,
     parameter [1:0] CPU_SLOT_PHASE = 2'd0,
     parameter SINGLE_RANK_REFRESH = 0,
-    parameter SLOT_REFRESH = 0
+    parameter SLOT_REFRESH = 0,
+    parameter bit TRACK_IMAGES = 0
 ) (
     input wire clk,
     input wire [1:0] memory_phase,
@@ -39,12 +40,12 @@ module st_memory_sim_top #(
     output wire dma_ready,
     output wire [15:0] dma_rdata,
     input wire media_write_req,
-    input wire [19:1] media_write_addr,
+    input wire [21:1] media_write_addr,
     input wire [15:0] media_write_wdata,
     input wire [1:0] media_write_byte_enable,
     output wire media_write_ready,
     input wire media_read_req,
-    input wire [19:0] media_read_addr,
+    input wire [21:0] media_read_addr,
     output wire media_read_ready,
     output wire [7:0] media_read_rdata,
     output wire sdram_clk,
@@ -70,7 +71,7 @@ module st_memory_sim_top #(
                 .REGISTERED_READ_INPUT(REGISTERED_READ_INPUT),
                 .POSTED_CPU_WRITES(POSTED_CPU_WRITES),
                 .PHASE_SLOTS(PHASE_SLOTS), .CPU_SLOT_PHASE(CPU_SLOT_PHASE),
-                .SINGLE_RANK_REFRESH(SINGLE_RANK_REFRESH), .SLOT_REFRESH(SLOT_REFRESH)) memory (.clk_pin(clk), .*);
+                .SINGLE_RANK_REFRESH(SINGLE_RANK_REFRESH), .SLOT_REFRESH(SLOT_REFRESH), .TRACK_IMAGES(TRACK_IMAGES)) memory (.clk_pin(clk), .*);
 endmodule
 
 // Only the clock pin is needed; the stand-in retains high/low DDR values.

@@ -21,7 +21,7 @@ ST_IO_RTL := $(ST_CORE)/rtl/st_io.sv $(ST_CORE)/rtl/st_mfp.sv \
 atari-st-diagnostic:
 	$(PYTHON) $(ST_CORE)/diagnostic/firmware.py --out $(ST_DIAGNOSTIC)
 
-sim-fes-atari-st: sim-fes-atari-st-ym-counter sim-fes-atari-st-ym-filter sim-fes-atari-st-ym-mixer sim-fes-atari-st-machine sim-fes-atari-st-video sim-fes-atari-st-mfp sim-fes-atari-st-mfp-bus sim-fes-atari-st-mfp-iack-timing sim-fes-atari-st-ram-bus sim-fes-atari-st-input-audio sim-fes-atari-st-io sim-fes-atari-st-psg-wait sim-fes-atari-st-floppy sim-fes-atari-st-floppy-write sim-fes-atari-st-media-port sim-fes-atari-st-media-lifecycle sim-fes-computer-interaction sim-fes-atari-st-mailbox-direct sim-fes-atari-st-memory sim-fes-atari-st-video-adapter sim-fes-atari-st-native-video sim-fes-atari-st-cache-write-coherence sim-fes-atari-st-native-border sim-fes-atari-st-shifter-output sim-fes-atari-st-short-line-video sim-fes-atari-st-media sim-fes-atari-st-media-geometry
+sim-fes-atari-st: sim-fes-atari-st-ym-counter sim-fes-atari-st-ym-filter sim-fes-atari-st-ym-mixer sim-fes-atari-st-machine sim-fes-atari-st-video sim-fes-atari-st-mfp sim-fes-atari-st-mfp-bus sim-fes-atari-st-mfp-iack-timing sim-fes-atari-st-ram-bus sim-fes-atari-st-input-audio sim-fes-atari-st-io sim-fes-atari-st-psg-wait sim-fes-atari-st-floppy sim-fes-atari-st-floppy-write sim-fes-atari-st-floppy-raw sim-fes-atari-st-media-port sim-fes-atari-st-media-lifecycle sim-fes-computer-interaction sim-fes-atari-st-mailbox-direct sim-fes-atari-st-memory sim-fes-atari-st-video-adapter sim-fes-atari-st-native-video sim-fes-atari-st-cache-write-coherence sim-fes-atari-st-native-border sim-fes-atari-st-shifter-output sim-fes-atari-st-short-line-video sim-fes-atari-st-media sim-fes-atari-st-media-geometry
 
 sim-fes-atari-st-machine: atari-st-diagnostic
 	$(require_local_sim)
@@ -76,6 +76,18 @@ sim-fes-atari-st-floppy-write:
 		$(ST_CORE)/rtl/st_floppy.sv $(ST_CORE)/rtl/st_floppy_writer.sv \
 		"$(CURDIR)/$(ST_CORE)/sim/floppy_write_tb.cpp" -CFLAGS '-O2 -std=c++17'
 	@build/sim/fes-atari-st-floppy-write/Vst_floppy
+
+# Original disks as images of raw tracks, over the shared floppy parts.
+ST_RAW_FLOPPY_RTL := $(addprefix cores/fes-common/rtl/floppy/,floppy_clock.sv floppy_tracks.sv floppy_separator.sv floppy_reader.sv)
+.PHONY: sim-fes-atari-st-floppy-raw
+sim-fes-atari-st-floppy-raw:
+	$(require_local_sim)
+	@mkdir -p build/sim/fes-atari-st-floppy-raw
+	$(VERILATOR) $(VERILATOR_WAIVERS) --cc --exe --build -O3 --top-module st_floppy -Wall "-GENABLE_TRACKS=1'b1" "-GENABLE_WRITE=1'b1" \
+		--Mdir "$(CURDIR)/build/sim/fes-atari-st-floppy-raw" \
+		$(ST_CORE)/rtl/st_floppy.sv $(ST_CORE)/rtl/st_floppy_writer.sv $(ST_RAW_FLOPPY_RTL) \
+		"$(CURDIR)/$(ST_CORE)/sim/floppy_raw_tb.cpp" -CFLAGS '-O2 -std=c++17 -I$(CURDIR)/cores/fes-common/sim/floppy'
+	@build/sim/fes-atari-st-floppy-raw/Vst_floppy
 
 sim-fes-computer-interaction:
 	$(require_local_sim)
@@ -136,6 +148,14 @@ sim-fes-atari-st-memory-slots:
 		cores/fes-ramtest/rtl/sdram_addon_port.v "$(CURDIR)/$(ST_CORE)/sim/memory_tb.cpp" \
 		-CFLAGS '-O2 -std=c++17 -DST_SLOT_POLICY=1'
 	@build/sim/fes-atari-st-memory-slots/Vst_memory_sim_top
+	@mkdir -p build/sim/fes-atari-st-memory-tracks
+	$(VERILATOR) $(VERILATOR_WAIVERS) --cc --exe --build -O2 --top-module st_memory_sim_top -Wall "-GTRACK_IMAGES=1'b1" \
+		"-GPHASE_SLOTS=1'b1" "-GPOSTED_CPU_WRITES=1'b1" "-GSINGLE_RANK_REFRESH=1'b1" "-GSLOT_REFRESH=1'b1" \
+		--Mdir "$(CURDIR)/build/sim/fes-atari-st-memory-tracks" \
+		$(ST_CORE)/sim/st_memory_sim_top.sv $(ST_CORE)/rtl/st_memory.sv \
+		cores/fes-ramtest/rtl/sdram_addon_port.v "$(CURDIR)/$(ST_CORE)/sim/memory_tb.cpp" \
+		-CFLAGS '-O2 -std=c++17 -DST_SLOT_POLICY=1 -DST_TRACK_IMAGES=1'
+	@build/sim/fes-atari-st-memory-tracks/Vst_memory_sim_top
 
 sim-fes-atari-st-memory: sim-fes-atari-st-memory-slots
 	$(require_local_sim)

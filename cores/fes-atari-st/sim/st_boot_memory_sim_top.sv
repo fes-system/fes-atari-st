@@ -75,7 +75,7 @@ module st_boot_memory_sim_top #(
     wire [15:0] cpu_rdata, video_rdata;
     wire media_req, media_valid, dma_req, dma_ready, dma_write;
     wire [15:0] dma_rdata;
-    wire [19:0] media_addr;
+    wire [21:0] media_addr;
     wire [7:0] media_data;
     wire [23:0] dma_addr;
     wire [15:0] dma_wdata;
@@ -115,7 +115,7 @@ module st_boot_memory_sim_top #(
         .video_req(video_req), .video_addr(video_addr), .video_ready(video_ready), .video_rdata(video_rdata),
         .dma_req(dma_req), .dma_addr(dma_addr), .dma_write(dma_write), .dma_wdata(dma_wdata),
         .dma_byte_enable(dma_byte_enable), .dma_ready(dma_ready), .dma_rdata(dma_rdata),
-        .media_write_req(1'b0), .media_write_addr(19'd0), .media_write_wdata(16'd0),
+        .media_write_req(1'b0), .media_write_addr(21'd0), .media_write_wdata(16'd0),
         .media_write_byte_enable(2'd0), .media_write_ready(),
         .media_read_req(media_req), .media_read_addr(media_addr),
         .media_read_ready(media_valid), .media_read_rdata(media_data),

@@ -37,7 +37,7 @@ module st_io_guest_sim_top (
     output wire audio_valid,
     input wire media_ready,
     output wire media_req,
-    output wire [19:0] media_addr,
+    output wire [21:0] media_addr,
     input wire [7:0] media_data,
     input wire media_valid,
     output wire dma_req,

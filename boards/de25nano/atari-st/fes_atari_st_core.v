@@ -63,7 +63,7 @@ module fes_atari_st_core #(
     wire mouse_valid, mouse_ready;
     wire signed [15:0] mouse_dx, mouse_dy;
     wire [1:0] mouse_buttons;
-    wire [19:0] media_write_addr;
+    wire [21:0] media_write_addr;
     wire [15:0] media_write_data;
     wire [1:0] media_write_enable, unit0_state;
     wire [31:0] unit0_size;
@@ -75,7 +75,8 @@ module fes_atari_st_core #(
     fes_computer_mailbox_core #(
         .ENABLE_KEYBOARD(1), .ENABLE_PORTS(1), .ENABLE_AUDIO(1), .ENABLE_MOUSE(1),
         .ENABLE_ATARI_ST_FLOPPY(1), .ENABLE_ATARI_ST_FLOPPY_WRITE(1),
-        .ENABLE_ATARI_ST_FLOPPY_GEOMETRY(1), .ENABLE_MEDIA_BACKPRESSURE(1), .MEDIA_AW(20),
+        .ENABLE_ATARI_ST_FLOPPY_GEOMETRY(1), .ENABLE_ATARI_ST_FLOPPY_TRACKS(1),
+        .ENABLE_MEDIA_BACKPRESSURE(1), .MEDIA_AW(22),
         .ENABLE_SESSION_DISPLAY(1), .ENABLE_HPS_DDR_WINDOW(1),
         .UNIT0_MIN(`FES_COMPUTER_ATARI_ST_FLOPPY_GEOMETRY_MIN_BYTES),
         .UNIT0_MAX(`FES_COMPUTER_ATARI_ST_FLOPPY_GEOMETRY_MAX_BYTES)
@@ -167,7 +168,7 @@ module fes_atari_st_core #(
     wire sound_reset = machine_reset_sound || system.machine.cpu.cpu.reset_out_sound;
     wire raster_reset = machine_reset_raster || system.machine.cpu.cpu.reset_out_raster;
     wire audio_valid, media_req, media_valid;
-    wire [19:0] media_addr;
+    wire [21:0] media_addr;
     wire [7:0] media_data;
     wire dma_req, dma_ready, dma_write;
     wire [15:0] dma_rdata;
@@ -201,7 +202,7 @@ module fes_atari_st_core #(
         .cpu_wdata(cpu_wdata), .cpu_byte_enable(cpu_byte_enable), .cpu_ready(cpu_ready),
         .cpu_rdata(cpu_rdata)
     );
-    st_system #(.ENABLE_FLOPPY_WRITE(1), .EARLY_RAM_WRITE_COMPLETION(1), .CPU_STEP_RAM(1)) system (
+    st_system #(.ENABLE_FLOPPY_WRITE(1), .ENABLE_FLOPPY_TRACKS(1), .EARLY_RAM_WRITE_COMPLETION(1), .CPU_STEP_RAM(1)) system (
         .clk_sys(clk_sys), .reset(machine_reset), .cold_reset(system_cold_reset),
         .rom_req(rom_req), .rom_addr(rom_addr), .rom_rdata(rom_rdata), .rom_ready(rom_ready),
         .ram_req(ram_req), .ram_addr(ram_addr), .ram_wdata(ram_wdata),
@@ -339,24 +340,24 @@ module fes_atari_st_core #(
     end
 
     wire media_write_req, media_memory_ready;
-    wire [19:1] media_memory_addr;
+    wire [21:1] media_memory_addr;
     wire [15:0] media_memory_wdata;
     wire [1:0] media_memory_enable;
-    st_media_writer writer (
+    st_media_writer #(.ADDR_BITS(22)) writer (
         .clk(clk_sys), .cold_reset(media_cold_reset), .source_addr(media_write_addr), .source_data(media_write_data),
         .source_enable(media_write_enable), .source_ready(media_source_ready),
         .memory_req(media_write_req), .memory_addr(media_memory_addr), .memory_wdata(media_memory_wdata),
         .memory_byte_enable(media_memory_enable), .memory_ready(media_memory_ready)
     );
     wire shared_write_req, shared_write_ready, shared_read_req, shared_read_ready;
-    wire [18:0] shared_write_addr;
-    wire [19:0] shared_read_addr;
+    wire [20:0] shared_write_addr;
+    wire [21:0] shared_read_addr;
     wire [15:0] shared_write_data;
     wire [1:0] shared_write_enable, write_ready, read_ready;
     wire [7:0] shared_read_data;
-    st_media_port #(.ADDR_BITS(19)) media_writes (
+    st_media_port #(.ADDR_BITS(21)) media_writes (
         .clk(clk_sys), .cold_reset(media_cold_reset), .source_req({floppy_write_req,media_write_req}),
-        .source_addr0(media_memory_addr), .source_addr1(floppy_write_addr),
+        .source_addr0(media_memory_addr), .source_addr1({2'd0, floppy_write_addr}),
         .source_data0(media_memory_wdata), .source_data1(floppy_write_data),
         .source_enable0(media_memory_enable), .source_enable1(2'b11), .source_ready(write_ready),
         .memory_req(shared_write_req), .memory_addr(shared_write_addr), .memory_data(shared_write_data),
@@ -364,9 +365,9 @@ module fes_atari_st_core #(
     );
     assign media_memory_ready = write_ready[0];
     assign floppy_write_ready = write_ready[1];
-    st_media_port #(.ADDR_BITS(20)) media_reads (
+    st_media_port #(.ADDR_BITS(22)) media_reads (
         .clk(clk_sys), .cold_reset(media_cold_reset), .source_req({snapshot_req,media_req}),
-        .source_addr0(media_addr), .source_addr1(snapshot_addr),
+        .source_addr0(media_addr), .source_addr1({2'd0, snapshot_addr}),
         .source_data0(16'd0), .source_data1(16'd0),
         .source_enable0(2'd0), .source_enable1(2'd0), .source_ready(read_ready),
         .memory_req(shared_read_req), .memory_addr(shared_read_addr), .memory_data(), .memory_enable(),
@@ -392,7 +393,7 @@ module fes_atari_st_core #(
     // where it read the DE10 shell's sample.
     reg [15:0] dq_sample;
     always @(negedge clk_sys) dq_sample <= dq_in;
-    st_memory #(.PHASE_SLOTS(1), .POSTED_CPU_WRITES(1),
+    st_memory #(.PHASE_SLOTS(1), .POSTED_CPU_WRITES(1), .TRACK_IMAGES(1),
                 .SINGLE_RANK_REFRESH(1), .SLOT_REFRESH(1)) memory (
         .ram_write_committed(ram_write_committed), .ram_write_addr(ram_write_addr),
         .ram_write_data(ram_write_data), .ram_write_lanes(ram_write_lanes),

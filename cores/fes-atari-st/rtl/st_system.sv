@@ -5,6 +5,7 @@ module st_system #(
     // https://github.com/hatari/hatari/blob/v2.5.0/src/clocks_timings.c
     parameter integer CPU_CLOCK_HZ = 8_021_247,
     parameter integer ENABLE_FLOPPY_WRITE = 0,
+    parameter integer ENABLE_FLOPPY_TRACKS = 0,
     parameter integer MFP_WAIT_STATES = 4,
     parameter integer PSG_WAIT_STATES = 4,
     // MFP CLK is CPU/2, distinct from its timer crystal. Use the board
@@ -57,7 +58,7 @@ module st_system #(
     input wire media_write_ready,
     output wire media_write_busy, media_changed,
     output wire media_req,
-    output wire [19:0] media_addr,
+    output wire [21:0] media_addr,
     input wire [7:0] media_data,
     input wire media_valid,
     output wire dma_req, dma_write,
@@ -119,7 +120,7 @@ module st_system #(
         .palette(palette), .sync_mode(sync_mode), .debug_addr(debug_addr),
         .debug_bus_error(debug_bus_error), .debug_overlay(debug_overlay), .debug_halted(debug_halted)
     );
-    st_io #(.CPU_CLOCK_HZ(CPU_CLOCK_HZ), .ENABLE_FLOPPY_WRITE(ENABLE_FLOPPY_WRITE), .MFP_WAIT_STATES(MFP_WAIT_STATES), .PSG_WAIT_STATES(PSG_WAIT_STATES)) io (
+    st_io #(.CPU_CLOCK_HZ(CPU_CLOCK_HZ), .ENABLE_FLOPPY_WRITE(ENABLE_FLOPPY_WRITE), .ENABLE_FLOPPY_TRACKS(ENABLE_FLOPPY_TRACKS), .MFP_WAIT_STATES(MFP_WAIT_STATES), .PSG_WAIT_STATES(PSG_WAIT_STATES)) io (
         .clk(clk_sys), .reset(exp_reset), .cold_reset(cold_reset), .cpu_cycle_ce(exp_phi2),
         .cpu_data_strobe(irq_data_strobe), .req(bus_req), .addr(exp_addr),
         .write(exp_write), .wdata(exp_wdata), .byte_enable(exp_byte_enable),
