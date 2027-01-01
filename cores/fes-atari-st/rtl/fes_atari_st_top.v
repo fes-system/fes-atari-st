@@ -124,7 +124,7 @@ module top #(
     );
     wire signed [15:0] audio_pcm;
     wire audio_valid, media_req, media_valid;
-    wire [19:0] media_addr;
+    wire [21:0] media_addr;
     wire [7:0] media_data;
     wire dma_req, dma_ready, dma_write;
     wire [15:0] dma_rdata;
@@ -254,7 +254,7 @@ module top #(
     assign floppy_write_ready = write_ready[1];
     st_media_port #(.ADDR_BITS(20)) media_reads (
         .clk(clk_sys), .cold_reset(media_cold_reset), .source_req({snapshot_req,media_req}),
-        .source_addr0(media_addr), .source_addr1(snapshot_addr),
+        .source_addr0(media_addr[19:0]), .source_addr1(snapshot_addr),
         .source_data0(16'd0), .source_data1(16'd0),
         .source_enable0(2'd0), .source_enable1(2'd0), .source_ready(read_ready),
         .memory_req(shared_read_req), .memory_addr(shared_read_addr), .memory_data(), .memory_enable(),
@@ -281,9 +281,9 @@ module top #(
         .video_req(video_req), .video_addr(video_addr), .video_ready(video_ready), .video_rdata(video_rdata),
         .dma_req(dma_req), .dma_addr(dma_addr), .dma_write(dma_write), .dma_wdata(dma_wdata),
         .dma_byte_enable(dma_byte_enable), .dma_ready(dma_ready), .dma_rdata(dma_rdata),
-        .media_write_req(shared_write_req), .media_write_addr(shared_write_addr), .media_write_wdata(shared_write_data),
+        .media_write_req(shared_write_req), .media_write_addr({2'd0, shared_write_addr}), .media_write_wdata(shared_write_data),
         .media_write_byte_enable(shared_write_enable), .media_write_ready(shared_write_ready),
-        .media_read_req(shared_read_req), .media_read_addr(shared_read_addr), .media_read_ready(shared_read_ready), .media_read_rdata(shared_read_data),
+        .media_read_req(shared_read_req), .media_read_addr({2'd0, shared_read_addr}), .media_read_ready(shared_read_ready), .media_read_rdata(shared_read_data),
         .sdram_clk(SDRAM_CLK), .sdram_cke(SDRAM_CKE), .sdram_ncs(SDRAM_nCS), .sdram_nras(SDRAM_nRAS),
         .sdram_ncas(SDRAM_nCAS), .sdram_nwe(SDRAM_nWE), .sdram_ba(SDRAM_BA), .sdram_a(SDRAM_A),
         .sdram_dqml(SDRAM_DQML), .sdram_dqmh(SDRAM_DQMH), .dq_out(dq_out), .dq_oe(dq_oe),

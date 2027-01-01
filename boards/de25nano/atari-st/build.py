@@ -44,6 +44,8 @@ MACHINE_FILES = ("st_cpu.sv", "st_mfp.sv", "st_acia.sv",
                  "st_floppy.sv", "st_floppy_writer.sv", "st_media_writer.sv", "st_media_port.sv")
 CPU_FILES = ("m68000_pkg.sv", "m68000_ucode.sv", "m68000_decode.sv", "m68000_alu.sv",
              "m68000_muldiv.sv", "m68000_bus.sv")
+# The shared parts under the disk controller, for images of raw tracks.
+FLOPPY_FILES = ("floppy_clock.sv", "floppy_tracks.sv", "floppy_separator.sv", "floppy_reader.sv")
 WINDOW_SHARED_FILES = ("fes_de25_hps_window_capture.v", "fes_de25_raw_capture_dyn.v",
                        "fes_de25_pcm_capture.v")
 # The machine's own files, staged as they are.
@@ -56,6 +58,7 @@ SOURCES = ({BOARD + "atari-st/" + name for name in LOCAL_FILES} |
                                                     "st_memory.sv", "st_system.sv", "st_machine.sv",
                                                     "st_io.sv")} |
            {CPU + name for name in CPU_FILES + ("m68000.sv",)} |
+           {COMMON + "rtl/floppy/" + name for name in FLOPPY_FILES} |
            {SDRAM, BOARD + "machine/sdram.py",
             BOARD + "shared-rtl/fes_de25_hps_window_control.v",
             BOARD + "shared-rtl/generated/fes_de25_hps_window.vh",
@@ -89,6 +92,8 @@ def component_files(sources):
         files[name] = sources[CORE + name]
     for name in CPU_FILES:
         files[name] = sources[CPU + name]
+    for name in FLOPPY_FILES:
+        files[name] = sources[COMMON + "rtl/floppy/" + name]
     files["zonx_ay.v"] = sources["sources/misteross/cores/fes-common/rtl/ay/zonx_ay.v"]
     files["st_native_low_video_de25.sv"], derived["st_native_low_video_de25.sv"] = derive.retarget_native_low_stream(
         sources[CORE + "st_native_low_video.sv"])

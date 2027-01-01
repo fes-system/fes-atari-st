@@ -36,9 +36,10 @@ MACHINE = Machine(
     name='Atari 520ST', version='1.0.0',
     descriptions={
         '520st': 'Standard DE25 Atari 520ST with uploaded 192 KiB firmware, board SDRAM, '
-                 'a writable variable-geometry floppy and a relative mouse'},
+                 'a writable variable-geometry floppy, original disks as raw tracks and a relative mouse'},
     interfaces=(('fes.mouse.relative', 1, 0), ('fes.media.atari-st-floppy', 1, 0),
                 ('fes.media.atari-st-floppy-write', 1, 0), ('fes.media.atari-st-floppy-geometry', 1, 0),
+                ('fes.media.atari-st-floppy-tracks', 1, 0, False),
                 ('fes.memory.hps-ddr', 1, 0), ('fes.capture.de25-native', 1, 0, False)),
     source_notice=SOURCE_NOTICE)
 

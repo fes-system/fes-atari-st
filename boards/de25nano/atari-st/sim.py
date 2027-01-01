@@ -19,6 +19,7 @@ SHARED = BOARD / "shared-rtl"
 ST = ROOT / "cores/fes-atari-st/rtl"
 COMMON = ROOT / "cores/fes-common"
 CPU = COMMON / "rtl/m68000"
+FLOPPY_PARTS = ("floppy_clock.sv", "floppy_tracks.sv", "floppy_separator.sv", "floppy_reader.sv")
 CPU_PARTS = ("m68000_pkg.sv", "m68000_ucode.sv", "m68000_decode.sv", "m68000_alu.sv",
              "m68000_muldiv.sv", "m68000_bus.sv")
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -73,6 +74,7 @@ def sources(output):
             BOARD / "scanout/fes_de25_min_session_display.v", BOARD / "scanout/fes_de25_min_scanout.v",
             COMMON / "rtl/fes_display_cdc.v",
             ROOT / "cores/fes-common/rtl/ay/zonx_ay.v",
+            *(COMMON / "rtl/floppy" / name for name in FLOPPY_PARTS),
             *(ST / name for name in MACHINE)]
 
 

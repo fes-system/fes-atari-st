@@ -59,7 +59,7 @@ uint32_t crc32(const std::vector<uint8_t>& bytes) {
 // one, auto-precharge, byte masks on A11/A12 during the column command, and
 // the controller's packed row/bank/column halfword address.
 struct Sdram {
-    std::vector<uint16_t> words = std::vector<uint16_t>(0xd8000, 0);
+    std::vector<uint16_t> words = std::vector<uint16_t>(0x350000, 0);
     uint64_t cycle = 0, refreshes = 0, last_refresh = 0, read_due = 0;
     uint16_t pending_read = 0;
     std::array<unsigned, 4> row{};
@@ -378,8 +378,8 @@ int main(int argc, char** argv) {
         board.ok(kData, (i / 2) & 0xff, firmware[i] | (firmware[i + 1] << 8), "firmware data");
     board.ok(kCommit, 0, 0, "firmware commit");
     require(board.ok(kInfo, 2, 0, "state") == 2, "firmware did not become ready");
-    // The ROM is big-endian words in SDRAM at halfword c0000, above RAM and
-    // the floppy region.
+    // The ROM is big-endian words in SDRAM at halfword c0000, between RAM
+    // and the floppy region.
     for (size_t i = 0; i < firmware.size(); i += 2)
         require(board.sdram.words[0xc0000 + i / 2] == ((firmware[i] << 8) | firmware[i + 1]),
                 "SDRAM firmware word " + std::to_string(i / 2) + " differs");
@@ -464,6 +464,11 @@ int main(int argc, char** argv) {
     for (size_t i = 0; i < disk.size(); ++i) disk[i] = static_cast<uint8_t>(i * 7 + (i >> 9));
     const uint32_t disk_crc = crc32(disk);
     require(board.ok(5, 5, 0, "state") == 1, "floppy starts empty");
+    // fes.media.atari-st-floppy-tracks: an image of raw tracks is taken too.
+    board.ok(6, 0, 2752512 & 0xffff, "raw total");
+    board.ok(6, 1, 2752512 >> 16, "raw total high");
+    board.ok(6, 2, 0, "raw crc lo");
+    board.ok(6, 3, 0, "raw crc hi");
     board.ok(6, 0, disk.size() & 0xffff, "begin total");
     board.ok(6, 1, disk.size() >> 16, "begin total high");
     board.ok(6, 2, disk_crc & 0xffff, "crc lo");
@@ -478,7 +483,7 @@ int main(int argc, char** argv) {
     board.ok(9, 0, 0, "commit");
     require(board.ok(5, 5, 0, "ready") == 3, "floppy did not become ready");
     for (size_t i = 0; i < disk.size(); i += 2)
-        require(board.sdram.words[0x40000 + i / 2] == ((disk[i] << 8) | disk[i + 1]),
+        require(board.sdram.words[0x200000 + i / 2] == ((disk[i] << 8) | disk[i + 1]),
                 "SDRAM floppy word " + std::to_string(i / 2) + " differs");
     // RAM is untouched by the upload.
     require(board.ram_word(0x400) == 0xe000 && board.ram_word(0x402) == 5, "the upload disturbed RAM");

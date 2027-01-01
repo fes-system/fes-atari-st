@@ -82,8 +82,8 @@ def retarget_atari_st_system_100mhz(source: bytes) -> bytes:
 
 def retarget_atari_st_io_100mhz(source: bytes) -> bytes:
     """Propagate SYSTEM_CLOCK_HZ to st_floppy inside st_io."""
-    before = b"    st_floppy #(.ENABLE_WRITE(ENABLE_FLOPPY_WRITE)) floppy (\n"
-    after = b"    st_floppy #(.ENABLE_WRITE(ENABLE_FLOPPY_WRITE), .SYSTEM_CLOCK_HZ(SYSTEM_CLOCK_HZ)) floppy (\n"
+    before = b"    st_floppy #(.ENABLE_WRITE(ENABLE_FLOPPY_WRITE), .ENABLE_TRACKS(ENABLE_FLOPPY_TRACKS)) floppy (\n"
+    after = b"    st_floppy #(.ENABLE_WRITE(ENABLE_FLOPPY_WRITE), .ENABLE_TRACKS(ENABLE_FLOPPY_TRACKS), .SYSTEM_CLOCK_HZ(SYSTEM_CLOCK_HZ)) floppy (\n"
     if source.count(before) != 1:
         raise ValueError("st_io 100 MHz st_floppy retarget contract changed")
     return source.replace(before, after)

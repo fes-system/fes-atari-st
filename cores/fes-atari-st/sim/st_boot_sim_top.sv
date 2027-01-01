@@ -38,7 +38,7 @@ module st_boot_sim_top #(parameter integer MFP_WAIT_STATES = 4, parameter intege
     input wire media_ready,
     input wire [31:0] media_size,
     output wire media_req,
-    output wire [19:0] media_addr,
+    output wire [21:0] media_addr,
     input wire [7:0] media_data,
     input wire media_valid,
     output wire dma_req,

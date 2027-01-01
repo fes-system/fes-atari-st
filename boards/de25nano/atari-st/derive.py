@@ -1,7 +1,7 @@
 """DE25 derivations of the unchanged DE10 Atari ST sources."""
 import hashlib
 
-# The ROM lives in the SDRAM above RAM and the floppy region, at halfword
+# The ROM lives in the SDRAM between RAM and the floppy region, at halfword
 # c0000. The CPU fetches it through its own memory port, so a ROM read gets the
 # CPU's phase slot like a RAM read; cpu_rom selects the region.
 MEMORY_PORT_BEFORE = b"    input wire [18:1] cpu_addr,\n"

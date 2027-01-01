@@ -39,9 +39,10 @@ the DE10's counts on Kit D25
 ([record](../../../../../docs/validation/2026-11-29-de25-atari-st-rom-timing-fix/summary.md)). Firmware is written there while the machine is held, when the
 memory's phase slots turn on a free count because the raster stands still.
 
-The expansion and video sockets are vacant. RAM (512 KiB) and the floppy image
+The expansion and video sockets are vacant. RAM (512 KiB) and the firmware
 keep their DE10 halfword offsets in the first SDRAM rank; the second chip is
-never selected. The wrapper is the Spectrum's: the computer slave stays on the
+never selected. The floppy image starts at halfword `200000`, where the 2.6 MiB
+of an original disk's raw tracks fit. The wrapper is the Spectrum's: the computer slave stays on the
 100 MHz peripheral clock and `fes_gp_crossing` carries the GP words to the
 machine clock.
 

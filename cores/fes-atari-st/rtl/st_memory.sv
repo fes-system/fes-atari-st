@@ -3,7 +3,9 @@
 // Requests/data must remain stable until ready. Each held request completes
 // once, with a one-clock ready pulse, and rearms only after req is low.
 // Physical words 00000-3ffff hold 512 KiB ST RAM; 40000-a67ff hold the
-// separate floppy image (up to 820 KiB). The controller's packed row/bank/column
+// separate floppy image (up to 820 KiB). With TRACK_IMAGES the image is at
+// 200000-34ffff instead and up to 2,752,512 bytes long, as one of raw tracks
+// is. The controller's packed row/bank/column
 // address mapping is preserved: these are physical halfword offsets.
 // cold_reset restarts SDRAM initialization. Warm reset drains any physical
 // transaction, suppresses any remaining completion, and keeps refresh/memory
@@ -22,7 +24,8 @@ module st_memory #(
     parameter SINGLE_RANK_REFRESH = 0,
     parameter SLOT_REFRESH = 0,
     // Retain and acknowledge one CPU write before its physical commit.
-    parameter POSTED_CPU_WRITES = 0
+    parameter POSTED_CPU_WRITES = 0,
+    parameter bit TRACK_IMAGES = 0
 ) (
     input wire clk,
     input wire [1:0] memory_phase,
@@ -57,12 +60,12 @@ module st_memory #(
     output reg dma_ready,
     output reg [15:0] dma_rdata,
     input wire media_write_req,
-    input wire [19:1] media_write_addr,
+    input wire [21:1] media_write_addr,
     input wire [15:0] media_write_wdata,
     input wire [1:0] media_write_byte_enable,
     output reg media_write_ready,
     input wire media_read_req,
-    input wire [19:0] media_read_addr,
+    input wire [21:0] media_read_addr,
     output reg media_read_ready,
     output reg [7:0] media_read_rdata,
     output wire sdram_clk,
@@ -232,12 +235,17 @@ module st_memory #(
         assign cursor_grant[client] = PHASE_SLOTS ? client != int'(VIDEO) && eligible[client] &&
             !(|(pending_clients & 5'b11101 & predecessors)) : winner[client];
     end
-    // DMA may address bytes 8-7ffff, media below byte cd000 (word 66800);
+    function automatic [20:0] media_word(input [21:1] address);
+        media_word = TRACK_IMAGES ? address : {1'b0, address[19], !address[19], address[18:1]};
+    endfunction
+    wire media_write_in_range = TRACK_IMAGES ? media_write_addr[21:16] < 6'h2a : media_write_addr[19:12] < 8'hcd;
+    wire media_read_in_range = TRACK_IMAGES ? media_read_addr[21:16] < 6'h2a : media_read_addr[19:12] < 8'hcd;
+    // DMA may address bytes 8-7ffff, media below byte cd000 (word 66800) or 2a0000;
     // compare only the bits those bounds depend on. in_range covers the
     // non-DMA winners: the CPU and video are always in range, and DMA checks
     // its own.
     wire dma_in_range = ~|dma_addr[23:19] && |dma_addr[18:3];
-    wire [4:0] in_range = {media_read_addr[19:12] < 8'hcd, media_write_addr[19:12] < 8'hcd,
+    wire [4:0] in_range = {media_read_in_range, media_write_in_range,
                            1'b0, 1'b1, 1'b1};
     wire nondma_valid = |(first & in_range);
     // The CPU payload stands unless video/media wins; it is also the
@@ -268,9 +276,9 @@ module st_memory #(
         if (idle) begin
             offer_addr = ({26{fallback[VIDEO]}} & {8'd0, video_addr}) |
                 ({26{fallback[MEDIA_WRITE]}} &
-                 {6'd0, media_write_addr[19], !media_write_addr[19], media_write_addr[18:1]}) |
+                 {4'd0, TRACK_IMAGES, media_word(media_write_addr)}) |
                 ({26{fallback[MEDIA_READ]}} &
-                 {6'd0, media_read_addr[19], !media_read_addr[19], media_read_addr[18:1]});
+                 {4'd0, TRACK_IMAGES, media_word(media_read_addr[21:1])});
             offer_write = fallback[MEDIA_WRITE];
             offer_wdata = {16{fallback[MEDIA_WRITE]}} & media_write_wdata;
             offer_byte_enable = fallback[MEDIA_WRITE] ? media_write_byte_enable : 2'b11;

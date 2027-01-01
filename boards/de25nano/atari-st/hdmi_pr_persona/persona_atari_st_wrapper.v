@@ -187,7 +187,7 @@ module hdmi_pr_realcore_slot_atari_st (
 
     wire        audio_valid, media_req, media_valid;
     wire signed [15:0] core_audio;
-    wire [19:0] media_addr;
+    wire [21:0] media_addr;
     wire [7:0]  media_data;
     wire        dma_req, dma_ready, dma_write;
     wire [15:0] dma_rdata;
@@ -379,7 +379,7 @@ module hdmi_pr_realcore_slot_atari_st (
         .clk(clk),
         .cold_reset(media_cold_reset),
         .source_req({snapshot_req, media_req}),
-        .source_addr0(media_addr),
+        .source_addr0(media_addr[19:0]),
         .source_addr1(snapshot_addr),
         .source_data0(16'd0),
         .source_data1(16'd0),

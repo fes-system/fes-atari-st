@@ -103,7 +103,8 @@ while video fetches continue without underruns. These host regressions do not
 establish original BIG compatibility, routed timing or kit acceptance.
 
 Physical halfword offsets `$00000–$3FFFF` contain RAM; `$40000–$A67FF` contain
-the separate disk buffer (up to 820 KiB). Masks select even high or odd low bytes.
+the separate disk buffer (up to 820 KiB). On the DE25 it is at `$200000–$34FFFF`,
+which also holds an image of raw tracks (2,752,512 bytes). Masks select even high or odd low bytes.
 The controller preserves its packed row/bank/column mapping.
 
 The original ST MMU configures two logical banks. This machine has one
@@ -285,8 +286,18 @@ accepted work before whole-image capture. Raw development loads stay volatile;
 library loads explicitly bind durable data to the game and immutable base disk.
 The runtime publishes a checksummed full image through a synced atomic rename,
 then authorizes eject/replacement. A save failure retains the same frozen owner.
-Motor/index behavior is functional; flux, CRC/deleted-sector metadata, formatting,
-read-address/track, PIO streams and ACSI are absent.
+Motor/index behavior is functional; on a `.st` disk flux, CRC/deleted-sector
+metadata, formatting and read-address/track are absent, and so are PIO streams
+and ACSI.
+
+With `ENABLE_TRACKS` (the DE25 core, optional interface
+`fes.media.atari-st-floppy-tracks` 1.0) the drive also plays an
+[image of raw tracks](https://github.com/fes-system/fes/blob/main/sources/mister-packages/docs/computer-io.md#images-of-raw-tracks-fesmediapc-floppy-tracks-10),
+which holds a copy-protected disk. Then the controller reads what passes under
+the head: `floppy_tracks.sv` and `floppy_reader.sv` from fes-common turn the
+image into timed cells and bytes, so rotation, track length, CRC errors, deleted
+and odd sectors, read-address and read-track behave as on the disk. Such a disk
+is write protected. `sim/floppy_raw_tb.cpp` covers it.
 
 ## Pluggable ROM, expansion and video
 
