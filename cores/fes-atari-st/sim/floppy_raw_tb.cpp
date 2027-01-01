@@ -148,10 +148,16 @@ static void test(Rig &r)
     r.dma(0x2000, 9); r.write(2, 1); near(r.run(READ | MULTI, 8), 4.5 * TURN, 7.2 * TURN, "a whole track of sectors");
     r.status(0x1f, MISSING, "the sector after the last"); check(r.read(2) == 10, "the sector register after the last");
     for (int s = 1; s <= 9; ++s) r.same(0x2000 + 512 * (s - 1), 1, 0, s, "one of nine");
-    // The DMA chip stops at its count. The controller reads on and loses bytes, until software stops it.
+    // The DMA chip stops at its count, and says so with its error bit. It goes on taking the
+    // controller's bytes, so those aren't lost data, until software stops the command.
     r.dma(0x4000, 1); r.write(2, 2); r.write(0, READ | MULTI); r.idle(1.5 * TURN);
-    r.status(BUSY | LOST, BUSY | LOST, "past the count"); check(r.address() == 0x4200 && r.ram[0x4200] == 0xa5, "the DMA address past the count");
+    r.status(BUSY | LOST, BUSY, "past the count"); check((r.mmio(6, false) & 7) == 0, "the DMA status past the count"); check(r.address() == 0x4200 && r.ram[0x4200] == 0xa5, "the DMA address past the count");
     r.write(0, 0xd0); r.idle(100); check(!r.dut.irq && !(r.read(0) & BUSY), "a stop without an interrupt");
+
+    // Past the end of RAM the bytes go nowhere, and the DMA chip counts them as ever.
+    r.dma(0x7ff00, 1); r.write(2, 4); r.run(READ); r.status(0x7f, 0, "a sector past RAM");
+    check(r.address() == 0x80100, "the DMA address past RAM"); r.mmio(6, true, 0x90);
+    check((r.mmio(6, false) & 7) == 1, "the DMA status past RAM");
 
     // Six bytes an ID: the DMA chip sends sixteen at once and keeps the rest.
     r.dma(0x5000, 1); int first = 0;

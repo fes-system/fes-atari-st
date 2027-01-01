@@ -165,8 +165,10 @@ module st_floppy #(
     reg [7:0] fifo_high, fifo_words;
     reg [1:0] burst;
     localparam [1:0] BURST_IDLE = 2'd0, BURST_LOAD = 2'd1, BURST_WRITE = 2'd2, BURST_GAP = 2'd3;
-    wire fifo_takes = dma_mode[7] && !dma_mode[8] && !dma_mode[6] && sector_count != 0;
+    wire fifo_on = dma_mode[7] && !dma_mode[8] && !dma_mode[6];
+    wire fifo_takes = fifo_on && sector_count != 0;
     wire fifo_push = ENABLE_TRACKS && read_valid && fifo_takes && fifo_low;
+    // A burst outside RAM goes nowhere, and the DMA chip doesn't know.
     wire burst_done = burst == BURST_WRITE && (dma_ready || !dma_address_valid);
     always @(posedge clk) if (fifo_push) fifo[fifo_in] <= {fifo_high, read_byte};
 
@@ -564,7 +566,9 @@ module st_floppy #(
                     fifo_low <= !fifo_low;
                     if (!fifo_low) fifo_high <= read_byte;
                     else fifo_in <= fifo_in + 1'b1;
-                end else begin lost_data <= 1'b1; drq <= 1'b1; end
+                    dma_error <= 1'b0;
+                end else if (fifo_on) dma_error <= 1'b1;     // it still takes the byte from the WD1772
+                else begin lost_data <= 1'b1; drq <= 1'b1; end
             end
             if (ENABLE_TRACKS) begin
                 fifo_bursts <= fifo_bursts + 2'(fifo_push && fifo_in[2:0] == 3'd7) -
