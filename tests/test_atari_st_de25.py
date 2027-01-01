@@ -65,7 +65,7 @@ class AtariStPackageTest(machine_package.MachineProducerFixture):
         machine_package.check_manifest(
             self, atari_st, "520st", 196608, "fes.atari-st", "atari-st-firmware",
             {"fes.mouse.relative", "fes.media.atari-st-floppy", "fes.media.atari-st-floppy-write",
-             "fes.media.atari-st-floppy-geometry"} | machine_package.WINDOW_INTERFACES,
+             "fes.media.atari-st-floppy-geometry", "fes.media.atari-st-floppy-tracks"} | machine_package.WINDOW_INTERFACES,
             {"fes.capture.de25-native", "fes.media.atari-st-floppy-tracks"}, 0)
 
     def test_package_carries_source_notices_and_provenance(self):
