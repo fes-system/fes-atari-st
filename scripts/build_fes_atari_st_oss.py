@@ -112,6 +112,8 @@ RTL_SOURCES = (
         "st_cpu.sv", "st_machine.sv", "st_system.sv", "st_io.sv", "st_memory.sv",
         "st_rom.v", "st_native_border.sv", "st_native_low_video.sv", "st_video.sv", "st_video_adapter.sv", "st_media_writer.sv", "st_mfp.sv",
         "st_floppy.sv", "st_floppy_writer.sv", "st_media_port.sv", "st_video_socket.sv", "st_acia.sv", "st_ikbd.sv", "st_ym2149.sv", "st_ym_filter.sv", "st_ym_mixer.sv", "st_ym_mix_rom.sv", "st_expansion_socket.sv")),
+    *(f"cores/fes-common/rtl/floppy/{name}" for name in (
+        "floppy_clock.sv", "floppy_tracks.sv", "floppy_separator.sv", "floppy_reader.sv")),
     "cores/fes-common/rtl/ay/zonx_ay.v", "cores/fes-ramtest/rtl/sdram_addon_port.v",
 )
 PINNED_INPUTS = (
@@ -329,10 +331,10 @@ def build_commands(root: Path, output: Path, build_id: str,
     program = (
         f"read_verilog -sv -DFES_ST_SLANG_IMPORT=1 -I ../../cores/fes-common/generated {legacy}; "
         "read_slang --single-unit --ignore-timing --empty-blackboxes "
-        "-I ../../cores/fes-common/generated --top st_system -G ENABLE_FLOPPY_WRITE=1 -G EARLY_RAM_WRITE_COMPLETION=1 "
+        "-I ../../cores/fes-common/generated --top st_system -G ENABLE_FLOPPY_WRITE=1 -G ENABLE_FLOPPY_TRACKS=1 -G EARLY_RAM_WRITE_COMPLETION=1 "
         "--top st_memory -G PHASE_SLOTS=1 -G POSTED_CPU_WRITES=1 "
-        "-G SINGLE_RANK_REFRESH=1 -G SLOT_REFRESH=1 "
-        f"--top st_video_adapter --top st_media_writer {megafunctions} {sources}; "
+        "-G SINGLE_RANK_REFRESH=1 -G SLOT_REFRESH=1 -G TRACK_IMAGES=1 "
+        f"--top st_video_adapter --top st_media_writer -G ADDR_BITS=22 {megafunctions} {sources}; "
         f"chparam -set BUILD_ID 128'h{build_id} -set VIDEO_SCANLINES {int(video_output == 'scanlines')} {TOP}; "
         f"synth_intel_alm -nolutram -top {TOP}; {cache_constraints} stat; write_json synth.json"
     )
@@ -739,7 +741,7 @@ def _manifest(record: bytes, evidence: dict, repository: str, revision: str,
             "id": "fes.atari-st",
             "name": "FES Atari 520ST",
             "description": "Atari 520ST with linked 192 KiB firmware, 512 KiB SDRAM, "
-                           "a writable variable-geometry floppy, relative mouse, and ST expansion/video sockets",
+                           "a writable variable-geometry floppy, original disks as raw tracks, relative mouse, and ST expansion/video sockets",
             "version": "0.2.0",
         },
         "target": {"platform": "de10_nano", "device": TARGET, "programming_profile": "fes-gp-v1"},
@@ -747,7 +749,7 @@ def _manifest(record: bytes, evidence: dict, repository: str, revision: str,
         "abi": {"id": "fes.computer", "major": 1, "minor": 0},
         "interfaces": [{"id": interface, "major": 1, "minor": 0, "required": True} for interface in required] +
                       [{"id": interface, "major": 1, "minor": 0, "required": False}
-                       for interface in (atari_st_slot.INTERFACE, atari_st_video_parts.INTERFACE)],
+                       for interface in ("fes.media.atari-st-floppy-tracks", atari_st_slot.INTERFACE, atari_st_video_parts.INTERFACE)],
         "build": {
             "id": evidence["build_id"],
             "repository": repository,

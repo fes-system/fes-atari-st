@@ -45,7 +45,12 @@ module mailbox_direct_compare_top (
     output wire [15:0]  media_write_data_snap,
     output wire [1:0]   media_write_enable_snap,
     output wire         media_read_req_snap,
-    output wire [19:0]  media_read_addr_snap
+    output wire [19:0]  media_read_addr_snap,
+    output wire [31:0]  gpi_raw,
+    output wire [1:0]   unit0_state_raw,
+    output wire [31:0]  unit0_size_raw,
+    output wire [21:0]  media_write_addr_raw,
+    output wire [1:0]   media_write_enable_raw
 );
     wire [31:0] gpi_input_d, gpi_media_d, gpi_st_d;
     wire exec_reset_input_d, exec_reset_media, exec_reset_media_d, exec_reset_st_d;
@@ -173,6 +178,28 @@ module mailbox_direct_compare_top (
         .media_read_ready(media_read_ready), .media_read_data(media_read_data),
         .unit0_state(unit0_state_st_d), .unit0_size(unit0_size_st_d)
     );
+
+    // The shell's own parameters: as st_direct, and it takes an image of raw
+    // tracks. The shared mailbox has no such image, so this one stands alone.
+    /* verilator lint_off PINCONNECTEMPTY */
+    fes_computer_mailbox_direct #(
+        .ENABLE_KEYBOARD(1), .ENABLE_PORTS(1), .ENABLE_AUDIO(1), .ENABLE_MOUSE(1),
+        .ENABLE_ATARI_ST_FLOPPY(1), .ENABLE_ATARI_ST_FLOPPY_WRITE(1),
+        .ENABLE_ATARI_ST_FLOPPY_GEOMETRY(1), .ENABLE_ATARI_ST_FLOPPY_TRACKS(1),
+        .ENABLE_MEDIA_BACKPRESSURE(1), .MEDIA_AW(22),
+        .UNIT0_MIN(368640), .UNIT0_MAX(839680)
+    ) raw_direct (
+        .clk(clk), .gpo(gpo), .build_id(build_id), .gpi(gpi_raw),
+        .exec_reset(), .keyboard_rows(), .controller_buttons(),
+        .mouse_valid(), .mouse_dx(), .mouse_dy(), .mouse_buttons(), .mouse_ready(mouse_ready),
+        .media_write_addr(media_write_addr_raw), .media_write_data(),
+        .media_write_enable(media_write_enable_raw), .media_write_ready(media_write_ready),
+        .media_write_busy(media_write_busy), .media_changed(media_changed), .media_frozen(),
+        .media_read_req(), .media_read_addr(),
+        .media_read_ready(media_read_ready), .media_read_data(media_read_data),
+        .unit0_state(unit0_state_raw), .unit0_size(unit0_size_raw)
+    );
+    /* verilator lint_on PINCONNECTEMPTY */
 
     // Small writable disk so a completed snapshot can be compared without
     // uploading a geometry-sized image. The shell-sized st_ pair above still

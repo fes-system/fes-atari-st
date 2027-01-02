@@ -102,9 +102,9 @@ NOP/DBF workload checks 12,299 palette intervals of 12 cycles and 300 of 512
 while video fetches continue without underruns. These host regressions do not
 establish original BIG compatibility, routed timing or kit acceptance.
 
-Physical halfword offsets `$00000–$3FFFF` contain RAM; `$40000–$A67FF` contain
-the separate disk buffer (up to 820 KiB). On the DE25 it is at `$200000–$34FFFF`,
-which also holds an image of raw tracks (2,752,512 bytes). Masks select even high or odd low bytes.
+Physical halfword offsets `$00000–$3FFFF` contain RAM; `$200000–$34FFFF` contain
+the separate disk buffer, which holds a sector image (up to 820 KiB) or one of raw
+tracks (2,752,512 bytes). Masks select even high or odd low bytes.
 The controller preserves its packed row/bank/column mapping.
 
 The original ST MMU configures two logical banks. This machine has one
@@ -290,7 +290,7 @@ Motor/index behavior is functional; on a `.st` disk flux, CRC/deleted-sector
 metadata, formatting and read-address/track are absent, and so are PIO streams
 and ACSI.
 
-With `ENABLE_TRACKS` (the DE25 core, optional interface
+With `ENABLE_TRACKS` (both cores, optional interface
 `fes.media.atari-st-floppy-tracks` 1.0) the drive also plays an
 [image of raw tracks](https://github.com/fes-system/fes/blob/main/sources/mister-packages/docs/computer-io.md#images-of-raw-tracks-fesmediapc-floppy-tracks-10),
 which holds a copy-protected disk. Then the controller reads what passes under

@@ -145,6 +145,8 @@ class AtariSTProducerTests(unittest.TestCase):
         self.assertIn('--single-unit', command[-1])
         self.assertIn('-DFES_ST_SLANG_IMPORT=1', command[-1])
         self.assertIn('-G ENABLE_FLOPPY_WRITE=1', command[-1])
+        for setting in ('ENABLE_FLOPPY_TRACKS=1', 'TRACK_IMAGES=1', 'ADDR_BITS=22'):
+            self.assertIn(f'-G {setting}', command[-1])
         self.assertIn('st_video_socket.sv', command[-1].split('read_slang')[0])
         self.assertIn('st_media_port.sv', command[-1].split('read_slang')[0])
         self.assertIn('-set VIDEO_SCANLINES 0', command[-1])

@@ -321,6 +321,47 @@ int main(int argc, char** argv) {
     snap_issue("snapshot save", 0x0d, 0, 2, false, 0, false, 8);
     require(dut.media_frozen_snap == 1, "save cleared the freeze");
 
+    // An image of raw tracks: exactly 2,752,512 bytes, all of them written.
+    // Two bytes less is refused, and the other mailboxes refuse both.
+    auto raw_issue = [&](const std::string& name, uint32_t opcode, uint32_t index, uint32_t argument, bool expect_error) {
+        const uint32_t toggle = ((dut.gpi_raw >> 23) & 1u) ^ 1u;
+        dut.gpo = (toggle << 31) | (opcode << 24) | (index << 16) | (argument & 0xffffu);
+        bool acknowledged = false;
+        uint32_t address = ~0u;
+        for (int i = 0; i < 8 && !acknowledged; ++i) {
+            if (dut.media_write_enable_raw) address = dut.media_write_addr_raw;
+            tick(name);
+            acknowledged = ((dut.gpi_raw >> 23) & 1u) == toggle;
+        }
+        require(acknowledged, name + ": no acknowledgement");
+        require(((dut.gpi_raw >> 22) & 1u) == (expect_error ? 1u : 0u), name + ": error bit");
+        return address;
+    };
+    constexpr uint32_t RAW = 2752512;
+    raw_issue("raw save first", 0x0d, 0, 1, true);
+    raw_issue("raw eject", 0x0a, 0, 0, false);
+    std::vector<uint8_t> raw_image(RAW);
+    for (uint32_t i = 0; i < RAW; ++i) raw_image[i] = uint8_t(i * 7 + (i >> 9));
+    const uint32_t raw_crc = crc32(raw_image);
+    for (uint32_t size : {RAW - 2, RAW}) {
+        raw_issue("raw begin 0", 0x06, 0, size & 0xffff, false);
+        raw_issue("raw begin 1", 0x06, 1, size >> 16, false);
+        raw_issue("raw begin 2", 0x06, 2, raw_crc & 0xffff, false);
+        raw_issue("raw begin 3", 0x06, 3, raw_crc >> 16, size != RAW);
+        if (size != RAW) raw_issue("raw eject refused", 0x0a, 0, 0, false);
+    }
+    require((dut.gpi_st >> 22) & 1u, "a mailbox without raw tracks took their image");
+    for (uint32_t offset = 0; offset < RAW; offset += 512) {
+        raw_issue("raw chunk 0", 0x07, 0, offset & 0xffff, false);
+        raw_issue("raw chunk 1", 0x07, 1, offset >> 16, false);
+        raw_issue("raw chunk 2", 0x07, 2, 512, false);
+        for (uint32_t i = 0; i < 512; i += 2)
+            require(raw_issue("raw data", 0x08, i / 2, raw_image[offset + i] | raw_image[offset + i + 1] << 8, false)
+                    == offset + i, "raw data went to the wrong address");
+    }
+    raw_issue("raw commit", 0x09, 0, 0, false);
+    require(dut.unit0_state_raw == 3 && dut.unit0_size_raw == RAW, "the image of raw tracks is not ready");
+
     std::cout << "mailbox direct compare: golden exchanges and Atari ST commands match\n";
     return 0;
 }
