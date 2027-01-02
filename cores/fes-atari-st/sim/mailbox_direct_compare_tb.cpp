@@ -338,7 +338,6 @@ int main(int argc, char** argv) {
         return address;
     };
     constexpr uint32_t RAW = 2752512;
-    raw_issue("raw save first", 0x0d, 0, 1, true);
     raw_issue("raw eject", 0x0a, 0, 0, false);
     std::vector<uint8_t> raw_image(RAW);
     for (uint32_t i = 0; i < RAW; ++i) raw_image[i] = uint8_t(i * 7 + (i >> 9));
