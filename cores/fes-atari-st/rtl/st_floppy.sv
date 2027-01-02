@@ -168,6 +168,8 @@ module st_floppy #(
     wire fifo_on = dma_mode[7] && !dma_mode[8] && !dma_mode[6];
     wire fifo_takes = fifo_on && sector_count != 0;
     wire fifo_push = ENABLE_TRACKS && read_valid && fifo_takes && fifo_low;
+    // Loaded with every dma_cursor update, so the DMA request needs no compare.
+    reg dma_address_valid;
     // A burst outside RAM goes nowhere, and the DMA chip doesn't know.
     wire burst_done = burst == BURST_WRITE && (dma_ready || !dma_address_valid);
     always @(posedge clk) if (fifo_push) fifo[fifo_in] <= {fifo_high, read_byte};
@@ -180,8 +182,6 @@ module st_floppy #(
     /* verilator lint_on UNUSEDSIGNAL */
         dma_word_valid = !address[0] && ~|address[23:19] && |address[18:3];
     endfunction
-    // Loaded with every dma_cursor update, so the DMA request needs no compare.
-    reg dma_address_valid;
     // Ordinary IRQ clears on status/new-command. A D8 immediate IRQ remains
     // latched until D0, as specified for WD1772 Type IV commands.
     wire [7:0] raw_status = {
