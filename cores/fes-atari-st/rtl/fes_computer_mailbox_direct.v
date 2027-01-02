@@ -30,6 +30,7 @@ module fes_computer_mailbox_direct #(
     parameter bit ENABLE_ATARI_ST_FLOPPY = 0,
     parameter bit ENABLE_ATARI_ST_FLOPPY_WRITE = 0,
     parameter bit ENABLE_ATARI_ST_FLOPPY_GEOMETRY = 0,
+    parameter bit ENABLE_ATARI_ST_FLOPPY_TRACKS = 0,
     parameter bit ENABLE_MEDIA_BACKPRESSURE = 0,
     parameter integer MEDIA_AW = 18,
     parameter [31:0] UNIT0_MIN = `FES_COMPUTER_APPLE2_FLOPPY_BYTES,
@@ -65,6 +66,8 @@ module fes_computer_mailbox_direct #(
     localparam bit MEDIA = ENABLE_APPLE2_FLOPPY | ENABLE_C64_DISK | ENABLE_SPECTRUM_TAPE | ENABLE_ATARI_ST_FLOPPY;
     localparam bit WRITABLE = ENABLE_ATARI_ST_FLOPPY_WRITE && ENABLE_ATARI_ST_FLOPPY;
     localparam bit GEOMETRY = ENABLE_ATARI_ST_FLOPPY && ENABLE_ATARI_ST_FLOPPY_GEOMETRY;
+    // fes.media.atari-st-floppy-tracks: an image of raw tracks, above UNIT0_MAX.
+    localparam bit RAW_TRACKS = ENABLE_ATARI_ST_FLOPPY && ENABLE_ATARI_ST_FLOPPY_TRACKS;
     localparam [15:0] CAPABILITIES =
         16'(`FES_COMPUTER_INTERFACE_VIDEO_FIXED_720P60_CAPABILITY_MASK) |
         (ENABLE_KEYBOARD ? 16'(`FES_COMPUTER_INTERFACE_KEYBOARD_HID_CAPABILITY_MASK) : 16'd0) |
@@ -384,7 +387,8 @@ module fes_computer_mailbox_direct #(
         request_sync <= request_meta;
         payload_sync <= payload_meta;
         remaining <= chunk_length - chunk_received;
-        begin_argument_ok <= begin_in_range && (!GEOMETRY || begin_listed);
+        begin_argument_ok <= begin_in_range && (!GEOMETRY || begin_listed) ||
+                             RAW_TRACKS && begin_total == 32'd2752512;
         chunk_match <= chunk_offset == received;
         snapshot_match <= snapshot_offset == snapshot_received;
         commit_ready <= active && !begin_staged && chunk_length == 10'd0 && received == total;

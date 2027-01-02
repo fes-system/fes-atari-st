@@ -85,7 +85,7 @@ class AtariStFamilyTest(unittest.TestCase):
             self.assertEqual(build_fes_atari_st_oss.gpu_choice("CUDA"),
                              ("cuda", "unused", fes_build_common.FES_CUDA_TOOLCHAIN_CONFIGURATION))
 
-    def test_simulations_fetch_the_emutos_that_fes_bundles(self):
+    def test_simulations_fetch_the_emutos_release_that_fes_bundles(self):
         from scripts import fetch_atari_st_emutos as sim
         spec = importlib.util.spec_from_file_location("fes_bundled_firmware", FES / "scripts/bundled_firmware.py")
         bundled = importlib.util.module_from_spec(spec)
@@ -97,7 +97,8 @@ class AtariStFamilyTest(unittest.TestCase):
         emutos = next(entry for entry in bundled.FIRMWARE if entry["core_id"] == "fes.atari-st")
         archive = bundled.ARCHIVES["emutos-192k"]
         self.assertEqual((archive["url"], archive["sha256"]), (sim.URL, sim.ARCHIVE_SHA256))
-        self.assertEqual(emutos["sha256"], sim.ROM_SHA256)
+        # The same archive, but another image: fes ships the UK one (50 Hz), the tests run the US one (60 Hz).
+        self.assertEqual((emutos["archive"], emutos["members"]), ("emutos-192k", (sim.PREFIX + "etos192uk.img",)))
         self.assertIn(sim.SOURCE_COMMIT, emutos["notice"])
 
     def test_source_closure_lives_beside_the_family(self):
